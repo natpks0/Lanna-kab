@@ -397,8 +397,29 @@ main.home78 #depth75{display:none}
 .roomLabel78 strong{color:#12634f}
 .roomLabel78 button{font-size:3.35cqw;padding:1cqw 2cqw;min-height:36px}
 @media(prefers-reduced-motion:reduce){.homeLight78::before{animation:none!important}}
+
+/* v0.79: non-blocking cinematic chapter cards and magic effects. */
+#cinema79{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;isolation:isolate}
+#cinema79[hidden]{display:none}
+#cinema79 .frame79{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 12cqw 18cqw -12cqw #170d20,inset 0 -12cqw 18cqw -12cqw #170d20;animation:frame79 .45s ease-out both}
+#cinema79 .rays79{position:absolute;inset:-10%;background:radial-gradient(ellipse at 50% 37%,var(--glow79),transparent 46%);mix-blend-mode:screen;animation:rays79 2.9s ease-out both}
+#cinema79 .card79{position:absolute;top:28%;left:7%;width:86%;padding:3cqw 2.5cqw;color:#ffedc2;text-align:center;border-block:1px solid #ebce91;background:linear-gradient(90deg,transparent,#221629eb 17%,#221629eb 83%,transparent);text-shadow:0 2px 3px #231427;animation:card79 2.9s ease-in-out both}
+#cinema79 .card79 strong{display:block;font-size:5.6cqw;line-height:1.25;letter-spacing:.03em}
+#cinema79 .card79 small{display:block;font-size:3.65cqw;margin-top:1.5cqw}
+#cinema79 .spark79{position:absolute;left:var(--x79);top:var(--y79);color:#ffe9af;font-size:var(--size79);text-shadow:0 0 8px var(--glow79);opacity:0;animation:spark79 2s ease-out var(--delay79) both}
+#cinema79 .skip79{position:absolute;top:max(3cqw,env(safe-area-inset-top));right:3cqw;pointer-events:auto;background:#2f2034e8;padding:1cqw 2cqw;font-size:3.2cqw;min-height:36px}
+#cinema79.battle79 .card79{top:13%;padding:2cqw}
+#cinema79.battle79 .card79 strong{font-size:4.5cqw}
+#cinema79.battle79 .skip79{top:4%;right:4%}
+#cinema79[data-cue="river"] .rays79,#cinema79[data-cue="naga"] .rays79{background:radial-gradient(ellipse at 48% 40%,#6eeaff60,transparent 53%)}
+@keyframes frame79{from{opacity:0}to{opacity:1}}
+@keyframes rays79{0%{opacity:0;scale:.96}35%{opacity:.8}100%{opacity:0;scale:1.08}}
+@keyframes card79{0%{opacity:0;translate:0 6px}12%,80%{opacity:1;translate:0 0}100%{opacity:0}}
+@keyframes spark79{0%{opacity:0;transform:translate(0,7px) scale(.65)}25%{opacity:1}100%{opacity:0;transform:translate(var(--drift79),-40px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#cinema79 .spark79,#cinema79 .rays79{display:none}#cinema79 .card79,#cinema79 .frame79{animation:none!important}}
+main.still #cinema79 .spark79,main.still #cinema79 .rays79{display:none}
 </style>
-<main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div></main>
+<main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div><div id="cinema79" hidden></div></main>
 <script>
 const key='lk.vn.035',fresh={veg:0,eggs:0,omelet:0,owned:17,level:1,layout:"04----",hour:0,umbrella:false,star:0,mill:0,gates:0,stage:0,step:0,p:0,q:0,h:0,r:0,e:100,f:100,g:15,x:0,d:1,en:false,sound:true},$=id=>document.getElementById(id)
 let draft50,looks50
@@ -777,6 +798,58 @@ stage75.addEventListener('pointermove',ev=>{
  stage75.style.setProperty('--dy75',(-y*Math.min(8,r.height*.009))+'px');
 },{passive:true});
 stage75.addEventListener('pointerleave',reset75,{passive:true});
+
+let cinemaOn79=true,cinemaTimer79,prev79=null,intro79=false;
+try{cinemaOn79=localStorage.getItem('lk.visual.cinema79')!=='off'}catch{}
+function cue79(prev,next){
+ if(!prev||!next)return '';
+ if(prev.q===1&&next.q===2)return 'heal';
+ if(prev.q===2&&next.q===3)return 'chapter1';
+ if(prev.stage===1&&next.stage===2)return 'river';
+ if(prev.stage===2&&next.stage===3)return 'chapter2';
+ if(prev.mill===2&&next.mill===3)return 'chapter3';
+ if(prev.star===2&&next.star===3)return 'chapter4';
+ return '';
+}
+const cinemaWords79={
+ intro:['ตำนานแห่งล้านนา','Legends of Lanna','บทที่ ๑ • การพบกัน','Chapter I • A meeting','#ffd17c66'],
+ heal:['เจ้าถ่าน','Jao Than','สายใยแห่งมิตรภาพ','A new friendship','#ffc78f77'],
+ chapter1:['จบบทที่ ๑','Chapter I complete','กระดิ่งจันทร์','The moon bell','#d1b6ff77'],
+ river:['เสียงจากต้นน้ำ','Upstream','ปริศนาแห่งสายน้ำ','A river mystery','#6eeaff66'],
+ chapter2:['จบบทที่ ๒','Chapter II complete','ของขวัญจากต้นน้ำ','A gift from the river','#9bffe277'],
+ chapter3:['จบบทที่ ๓','Chapter III complete','กังหันหมุนอีกครั้ง','The mill turns again','#ffd28177'],
+ chapter4:['จบบทที่ ๔','Chapter IV complete','แสงดาวนำทาง','A star to guide us home','#ffe7a977'],
+ naga:['พรแห่งนาคา','Naga blessing','พลังแห่งสายน้ำ','Power of the river','#6eeaff77'],
+ cat:['เพลิงทองเจ้าถ่าน','Jao Than’s golden flame','พลังคู่หู','Companion power','#ffb56f77'],
+ magic:['พลังเวท','Magic','ประกายแห่งมนตรา','A magical spark','#c6b0ff77'],
+ win:['ชัยชนะ','Victory','ผ่านบททดสอบ','Trial complete','#ffe6a977']
+};
+function hide79(){
+ clearTimeout(cinemaTimer79);
+ const el=$('cinema79');el.hidden=true;el.replaceChildren();
+}
+function show79(kind,battle=false){
+ if(!cinemaOn79||document.hidden||!cinemaWords79[kind])return;
+ hide79();
+ const el=$('cinema79'),v=cinemaWords79[kind];
+ el.className=battle?'battle79':'';
+ el.dataset.cue=kind;el.style.setProperty('--glow79',v[4]);
+ const fx=moving&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ el.innerHTML='<div class="frame79" aria-hidden="true"></div>'+(fx?'<div class="rays79" aria-hidden="true"></div>'+Array.from({length:12},(_,i)=>'<span aria-hidden="true" class="spark79" style="--x79:'+(13+i*29%76)+'%;--y79:'+(30+i*17%45)+'%;--size79:'+(2.8+i%3)+'cqw;--delay79:'+(i%5)*.12+'s;--drift79:'+(i%2?18:-18)+'px">✦</span>').join(''):'')+'<div class="card79" role="status"><strong>'+t(v[0],v[1])+'</strong><small>'+t(v[2],v[3])+'</small></div><button class="skip79" type="button">'+t('ข้าม','Skip')+'</button>';
+ el.hidden=false;
+ el.querySelector('button').addEventListener('click',hide79,{once:true});
+ cinemaTimer79=setTimeout(hide79,3000);
+}
+function update79(){
+ hide79();
+ if(title||mode!=='story'){prev79=null;return}
+ const next={q:s.q,stage:s.stage,mill:s.mill,star:s.star};
+ let cue=cue79(prev79,next);
+ if(!prev79&&!intro79&&s.p===0&&s.q===0&&!modal){cue='intro';intro79=true}
+ prev79=next;
+ if(cue&&!modal)show79(cue);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hide79()});
 function render(msg=''){
 const parasol=s.done64?baseParasol64.replace('#cf264e',['#c21f47','#e95d1e','#166f9b'][s.style64||0]).replace('#ff8465',['#ff8465','#ffbb67','#63d7e7'][s.style64||0]):baseParasol64
 rainPlot();if(mode==='casual')s.casualPlace=s.p
@@ -975,7 +1048,7 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.78<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.79<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematic scenes')+' · '+(cinemaOn79?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1492,6 +1565,7 @@ mood51=sceneMood(p,q,n,r,p===14&&flow()===s.goal)
 let cue51=cues51[mood51]
 let portrait=actor<0?'':'<button id="speaker" class="actor77" data-speaking77="no" data-feel="'+mood51+'" aria-label="'+name+t(' เล่นท่าซ้ำ',' replay expression')+'"><span id="actor" style="--pace:'+cue51.pace+'ms;background-position-x:'+cue51.idle*100/3+'%;--row:'+actor*100/3+'%"></span></button>'
 $('ui').innerHTML=atlas||(title?opening:'<header><div class="stats">'+meter('♥',f)+meter('ϟ',e)+'</div>'+B('bag','◉ '+g,'time')+B(free?'weather':'settings',free?clock:([7,8,9,17,18,19].includes(p)?'☾ ':p===3?'☀ ':'☀ ')+(p>=16?['18:00','18:30','19:00','19:30'][p-16]:p===15?'17:30':p===14?'14:00':p===13?'10:30':p===8?'21:00':p===9?'21:30':p===10?'05:45':p===11?'06:15':p===7?'20:30':p===3?'17:45':'08:30'),'time')+B('settings2','☰')+'</header>'+B('map',places[p],'place')+(p===14?'':more)+'<section>'+(p===14?more:'')+'<article>'+portrait+'<span class="plate">'+name+'</span>'+line+'</article>'+actions+'<nav>'+B('bag2','<b></b>'+bag)+B('map2','<b></b>'+map)+B('journal2','<b></b>'+journal)+'</nav></section>')+(menu?'<div class="mask"><div class="sheet' +(modal==='city58'||modal==='fest59'||modal==='river63'||modal==='bridge65'||modal==='craft64'||modal.startsWith('visit58')?' city58':['forest56','team57'].includes(modal)?' duel56':art49?' new49':modal==='bonds'||/52[01]$/.test(modal)?' folk52':'')+'" role="dialog"><h2>'+head+'</h2>'+menu.replace(/<button([^>]*?)id="/g,'<button$1id="modal-')+B('close',modal==='forest56'&&z56&&!z56.end?t('พักการต่อสู้','Pause'):draft53?t('ยกเลิกการจัดห้อง','Discard layout'):t('ปิด','Close'),'close')+'</div></div>':'')+(msg?'<div class="notice plate">'+msg+'</div>':'')
+update79();
 clearTimeout(faceTimer)
 if(typeof window!=='undefined'&&!title&&!modal){
 let words=line.split('<')[0],next=p+'|'+actor+'|'+words;lastLine51=words
@@ -1675,7 +1749,7 @@ if(/^start56[01]$/.test(id)){
  if((!s.duel56||s.duel56.end)&&(!j||s.cleared56&1))s.duel56={id:j,life:100,foe:foes56[j].hp,mana:0,heals:2,turn:0,ally:ally57(),up:level57(ally57())}
  modal='forest56';render();return
 }
-if(/^act56[0-4]$/.test(id)){act56(+id.slice(-1));modal='forest56';render();return}
+if(/^act56[0-4]$/.test(id)){const a=+id.slice(-1),z=s.duel56,before=z?.last,ended=z?.end;act56(a);modal='forest56';render();if(z&&z.last!==before){if(!ended&&z.end==='win')show79('win',true);else if(a===4&&z.ally===1)show79('naga',true);else if(a===4&&z.ally===0)show79('cat',true);else if(a===1||a===4)show79('magic',true)}return}
 if(id==='close'||id==='title'||id==='yes'){draft53=null;undo53=[];slot53=0}
 if(s.p===6&&/^slot[0-5]$/.test(id)&&+id[4]<s.level+3){slot53=+id[4];modal='furnish';render();return}
 if(draft53&&s.p===6&&['light53','undo53','save53'].includes(id)){
@@ -1717,6 +1791,7 @@ s['neighbor'+i]=v;render();return
 if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
+if(id==='cinemaOn79'&&modal==='settings'){cinemaOn79=!cinemaOn79;try{localStorage.setItem('lk.visual.cinema79',cinemaOn79?'on':'off')}catch{}render();return}
 if(id==='preview78'&&modal==='furnish'&&draft53&&s.p===6){preview78=!preview78;render();return}
 if(id==='speaker'){perform(lastLine51);return}
 if(id==='petReplay77'&&modal==='companion'){render();return}
