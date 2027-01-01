@@ -418,6 +418,32 @@ main.home78 #depth75{display:none}
 @keyframes spark79{0%{opacity:0;transform:translate(0,7px) scale(.65)}25%{opacity:1}100%{opacity:0;transform:translate(var(--drift79),-40px) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){#cinema79 .spark79,#cinema79 .rays79{display:none}#cinema79 .card79,#cinema79 .frame79{animation:none!important}}
 main.still #cinema79 .spark79,main.still #cinema79 .rays79{display:none}
+
+/* v0.80 beta: compact accessible controls and optional low-cost graphics. */
+main{max-width:100%;max-height:100dvh}
+.sheet{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bb8b53 transparent}
+.sheet button{overflow-wrap:anywhere}
+button:focus-visible{outline:2px solid #fff0a5;outline-offset:2px}
+#ui>section>button,#ui>section>.row>button{min-height:38px}
+#ui>section nav button{min-height:42px}
+.settings80{display:grid;gap:1.8cqw;text-align:left}
+.settings80 .settingGroup80{display:grid;gap:1.3cqw;padding:2cqw;border:1px solid #ca975b;border-radius:2.5cqw;background:#fff4d5}
+.settings80 .settingGroup80>strong{font-size:3.65cqw;color:#711736}
+.settings80 .settingGroup80 button{min-height:40px;padding:1.6cqw 1cqw;font-size:3.8cqw}
+.settings80 .two80{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2cqw}
+.settings80 .status80{font-size:3.45cqw;text-align:center;padding:1.8cqw 1cqw;background:#f4e5bf;color:#542b27;border-radius:2cqw}
+main.eco80 #dust i:nth-child(n+7),main.eco80 #rain em:nth-child(n+17),main.eco80 .petals em:nth-child(n+7),main.eco80 .spark77,main.eco80 #cinema79 .spark79{display:none}
+main.eco80 #mist,main.eco80 .homeLight78::before,main.eco80 .atmos76::before,main.eco80 .petStage77 .petPic,main.eco80 #player i{animation:none!important}
+main.eco80 .mask{backdrop-filter:none;background:#240820d9}
+main.eco80 #depth75{display:none}
+main.eco80 #speaker.actor77[data-speaking77="yes"] #actor{animation:none}
+@media(max-height:540px) and (orientation:landscape){
+ main:not(.title){width:min(100vw,70dvh)}
+ #ui>section>button,#ui>section>.row>button,#ui>section nav button{min-height:30px}
+ .settings80 .settingGroup80 button{min-height:30px}
+ .sheet{max-height:95%}
+}
+@media(min-width:768px) and (min-height:700px){.sheet button{min-height:40px}.sheet .room53 button{min-height:0}}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div><div id="cinema79" hidden></div></main>
 <script>
@@ -462,7 +488,7 @@ function persist59(){
  let data=snapshot60(),raw=JSON.stringify(data)
  if(raw===last59||(!s.mark73&&!s.jokes70&&!last59&&!stamp59&&!started&&s.hero==null&&!s.recent&&s.en===fresh.en&&s.sound===fresh.sound&&s.motion==null))return
  if((local59()?.saved59||0)>stamp59){err=true;return}
- if(last59||!stamp59)stamp59=Math.max(stamp59+1,Date.now())
+ stamp59=Math.max(stamp59+1,Date.now())
  let value=JSON.stringify({...data,saved59:stamp59}),ok=false
  for(let k of [key,key+'.backup'])try{localStorage.setItem(k,value);ok=true}catch{}
  err=!ok;last59=raw
@@ -472,7 +498,8 @@ function persist59(){
  tx.oncomplete=()=>{if(stamp59===dataTime)err=false}
  const dataTime=stamp59
  tx.onabort=()=>{if(!ok&&stamp59===dataTime){err=true;last59=''}}
- }catch{}
+ }catch{if(!ok)last59=''}
+ if(!db59&&!ok)last59=''
 }
 function boot59(){
  let api;try{api=globalThis.indexedDB}catch{}
@@ -545,7 +572,7 @@ function perform(words){
   if(closed)blink=now+cue.pace+Math.random()*1400
   let col=closed?1:now<end?cue.beats[i++%cue.beats.length]:cue.idle
   face.style.backgroundPositionX=col*100/3+'%'
-  let delay=closed?115:now<end?(mood51==='soft'?230:155)+Math.random()*45:Math.max(30,blink-now)
+  let delay=closed?115:now<end?(eco80?420:mood51==='soft'?230:155)+Math.random()*45:Math.max(30,blink-now)
   faceTimer=setTimeout(frame,delay)
  }
  frame()
@@ -715,7 +742,7 @@ function transfer62(text){
  check(v.ally57===undefined||[0,1,2].includes(v.ally57))
  if(v.duel56)check(v.duel56.ally==null||[0,1,2].includes(v.duel56.ally))
  check(v.stock===undefined||Array.isArray(v.stock))
- if(v.p===9||v.casualPlace===9||v.notes)check(v.notes?.length===3&&v.notes.every(n=>n<=2))
+ if(v.p===9||v.casualPlace===9||v.notes)check([3,4].includes(v.notes?.length)&&v.notes.every(n=>n<=2))
  return {...v,manualTime:pack.time}
 }
 function export62(){
@@ -781,7 +808,8 @@ const stage75=document.querySelector('main');
 const reset75=()=>{stage75.style.setProperty('--dx75','0px');stage75.style.setProperty('--dy75','0px')};
 function scene75(p,w,h){
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const active=depth75&&moving&&!title&&!reduced;
+ const active=depth75&&moving&&!title&&!reduced&&!eco80;
+ stage75.classList.toggle('eco80',eco80);
  stage75.classList.toggle('depth75',active);
  stage75.classList.toggle('home78',!title&&p===6);
  stage75.classList.toggle('paused75',!!modal);
@@ -799,6 +827,7 @@ stage75.addEventListener('pointermove',ev=>{
 },{passive:true});
 stage75.addEventListener('pointerleave',reset75,{passive:true});
 
+let eco80=false;try{eco80=localStorage.getItem('lk.visual.eco80')==='on'}catch{}
 let cinemaOn79=true,cinemaTimer79,prev79=null,intro79=false;
 try{cinemaOn79=localStorage.getItem('lk.visual.cinema79')!=='off'}catch{}
 function cue79(prev,next){
@@ -834,7 +863,7 @@ function show79(kind,battle=false){
  const el=$('cinema79'),v=cinemaWords79[kind];
  el.className=battle?'battle79':'';
  el.dataset.cue=kind;el.style.setProperty('--glow79',v[4]);
- const fx=moving&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const fx=moving&&!eco80&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  el.innerHTML='<div class="frame79" aria-hidden="true"></div>'+(fx?'<div class="rays79" aria-hidden="true"></div>'+Array.from({length:12},(_,i)=>'<span aria-hidden="true" class="spark79" style="--x79:'+(13+i*29%76)+'%;--y79:'+(30+i*17%45)+'%;--size79:'+(2.8+i%3)+'cqw;--delay79:'+(i%5)*.12+'s;--drift79:'+(i%2?18:-18)+'px">✦</span>').join(''):'')+'<div class="card79" role="status"><strong>'+t(v[0],v[1])+'</strong><small>'+t(v[2],v[3])+'</small></div><button class="skip79" type="button">'+t('ข้าม','Skip')+'</button>';
  el.hidden=false;
  el.querySelector('button').addEventListener('click',hide79,{once:true});
@@ -874,7 +903,7 @@ document.querySelector('main').classList.toggle('title',title)
 if(typeof window!=='undefined'&&(title||p!==last||!moving)){
 let art=$('art')
 $('ghost')?.remove()
-if(moving&&!title&&art.complete&&art.naturalWidth){
+if(moving&&!eco80&&!title&&art.complete&&art.naturalWidth){
 let old=art.cloneNode();old.id='ghost';old.alt='';if(last===-1)old.style.objectPosition='top'
 art.after(old)
 let fade=()=>{if(old.isConnected)old.animate([{opacity:1},{opacity:0}],{duration:530,fill:'forwards',easing:'ease-in-out'}).onfinish=()=>old.remove()}
@@ -1048,7 +1077,14 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.79<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematic scenes')+' · '+(cinemaOn79?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){
+ head='LANNA KAB';
+ const flag80=v=>v?'ON':'OFF',group80=(label,items)=>'<div class="settingGroup80"><strong>'+label+'</strong><div class="two80">'+items+'</div></div>';
+ menu='<div class="settings80"><div class="status80">Cinematic Anime 3D · v0.80 BETA<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+'</div>'+
+ group80(t('ทั่วไป','General'),B('lang','ไทย / English')+B('mute',t('เสียง','Sound')+' · '+flag80(s.sound)))+
+ group80(t('ภาพและเอฟเฟกต์','Graphics & effects'),B('eco80',t('ประหยัดทรัพยากร','Eco graphics')+' · '+flag80(eco80))+B('motion',t('การเคลื่อนไหว','Motion')+' · '+flag80(moving))+B('depth75','2.5D · '+flag80(depth75))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematics')+' · '+flag80(cinemaOn79)))+
+ group80(t('ข้อมูลเกม','Game data'),B('slots60',t('ช่องเซฟ','Save slots'))+B('pass59',t('สำรองตัวละคร','Character backup'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen'))))+'</div>';
+}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1791,6 +1827,7 @@ s['neighbor'+i]=v;render();return
 if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
+if(id==='eco80'&&modal==='settings'){eco80=!eco80;try{localStorage.setItem('lk.visual.eco80',eco80?'on':'off')}catch{}render();return}
 if(id==='cinemaOn79'&&modal==='settings'){cinemaOn79=!cinemaOn79;try{localStorage.setItem('lk.visual.cinema79',cinemaOn79?'on':'off')}catch{}render();return}
 if(id==='preview78'&&modal==='furnish'&&draft53&&s.p===6){preview78=!preview78;render();return}
 if(id==='speaker'){perform(lastLine51);return}
