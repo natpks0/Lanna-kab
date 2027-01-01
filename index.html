@@ -466,6 +466,22 @@ main.eco80 #speaker.actor77[data-speaking77="yes"] #actor{animation:none}
 main.eco80 .titleMood81 .cloud81,main.eco80 .titleMood81 .beam81,main.eco80 .dawn68 i:nth-child(n+5),main.eco80 .dawn68 b:nth-of-type(n+5){display:none}
 main.hidden81 .titleMood81 *,main.hidden81 .dawn68 *,main.hidden81 .dawn68::before,main.hidden81 #hub #start::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.titleMood81 .cloud81,.titleMood81 .beam81{animation:none!important;display:none}}
+
+/* v0.82: chapter V story panel and accessible seal puzzle. */
+.ch82{display:grid;gap:2cqw;text-align:center}
+.ch82 .scene82{position:relative;height:43cqw;overflow:hidden;border:2px solid #a76b30;border-radius:3cqw;isolation:isolate;background:#27152c}
+.ch82 .scene82 img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.ch82 .scene82::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 65% 27%,#c5d9ff35,transparent 50%),linear-gradient(transparent 55%,#29162bb5)}
+.ch82 .scene82 span{position:absolute;z-index:2;bottom:1cqw;left:0;right:0;color:#fff3c8;text-shadow:0 2px 4px #26142c;font-size:3.7cqw}
+.ch82 .progress82{display:flex;gap:1cqw;justify-content:center}
+.ch82 .progress82 i{height:1.6cqw;flex:1;background:#be9c72;border-radius:2cqw}
+.ch82 .progress82 i.on82{background:#148067}
+.ch82 .story82{font-size:4.05cqw;line-height:1.6;text-align:left}
+.ch82 .seals82{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}
+.ch82 .seals82 button{min-height:14cqw;padding:1.2cqw .5cqw;font-size:3.5cqw}
+.ch82 .seals82 strong{display:block;font-size:7cqw;color:#ffdf98;line-height:1.15}
+.ch82 .clue82{background:#4c2842;color:#ffeac0;border-radius:2cqw;padding:2cqw;font-size:4cqw}
+.ch82 .reward82{padding:2cqw;border:1px solid #ba8643;border-radius:3cqw;background:#fff4d5;color:#245b43}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div><div id="cinema79" hidden></div></main>
 <script>
@@ -716,12 +732,36 @@ function latest61(){
  }
  return best
 }
+function chapter82Valid(v){
+ const phase=v.chapter82??0,route=v.route82??0,steps=v.steps82??0,end=v.end82??0;
+ if(![0,1,2,3,4].includes(phase)||![0,1,2].includes(route)||![0,1,2,3].includes(steps)||![0,1,2].includes(end))return false;
+ if(phase===0)return route===0&&steps===0&&end===0;
+ if(v.star!==3||v.mill!==3)return false;
+ if(phase===1)return route===0&&steps===0&&end===0;
+ if(!route)return false;
+ if(phase===2)return steps<3&&end===0;
+ if(phase===3)return steps===3&&end===0;
+ return steps===3&&end>0;
+}
+function chapterOrder82(route){return route===1?[1,0,2]:[2,0,1]}
+function chapterAction82(v,id){
+ if(v.star!==3||v.mill!==3||!chapter82Valid(v))return '';
+ const phase=v.chapter82??0;
+ if(id==='begin82'&&phase===0){v.chapter82=1;return 'next'}
+ if(/^path82[12]$/.test(id)&&phase===1){v.route82=Number(id.slice(-1));v.steps82=0;v.chapter82=2;return 'next'}
+ if(/^seal82[0-2]$/.test(id)&&phase===2){
+  if(Number(id.slice(-1))!==chapterOrder82(v.route82)[v.steps82]){v.steps82=0;return 'retry'}
+  v.steps82++;if(v.steps82===3)v.chapter82=3;return 'next';
+ }
+ if(/^end82[12]$/.test(id)&&phase===3){v.end82=Number(id.slice(-1));v.chapter82=4;v.x+=75;v.g+=20;return 'complete'}
+ return '';
+}
 function transfer62(text){
  const pack=JSON.parse(text),v=pack?.game
  function check(ok){if(!ok)throw Error('Invalid save')}
  const num=x=>Number.isSafeInteger(x)&&x>=0
  check(pack?.format==='LANNA-KAB-VN-1'&&v&&typeof v==='object'&&!Array.isArray(v)&&num(pack.time)&&pack.time<8640000000000000)
- const allowed=new Set([...Object.keys(fresh),...'hero started recent nick0 nick1 look0 look1 ally57 bookmark care casualPlace cleared56 damp display54 duel56 evo57 fed gift goal guide helper herbDay lamp lantern58 light53 mealDay miss miss58 motion notes pairBest patDay petDay planted pose sewn58 signal58 sold stitch stock topBest warm wish59 trail63 misses63 ending63 paint64 done64 help64 style64 cross65 bell65 tune66 card67 jokes70 seen72 mark73 punch73 trial74 neighbor0 neighbor1 reward520 reward521 wins570 wins571 wins572 shell55Best ring55Best kiteBest raceBest stonesBest findBest'.split(' ')])
+ const allowed=new Set([...Object.keys(fresh),...'hero started recent nick0 nick1 look0 look1 ally57 bookmark care casualPlace cleared56 damp display54 duel56 evo57 fed gift goal guide helper herbDay lamp lantern58 light53 mealDay miss miss58 motion notes pairBest patDay petDay planted pose sewn58 signal58 sold stitch stock topBest warm wish59 trail63 misses63 ending63 paint64 done64 help64 style64 cross65 bell65 tune66 card67 jokes70 seen72 mark73 punch73 trial74 neighbor0 neighbor1 reward520 reward521 wins570 wins571 wins572 shell55Best ring55Best kiteBest raceBest stonesBest findBest chapter82 route82 steps82 end82'.split(' ')])
  const enums={gift:['return','keep'],helper:['paw','listenOld'],stitch:['sew','learn'],recent:['story','casual','arcade','mystery'],sewn58:['','0','01','012']}
  for(let k of Object.keys(fresh))check(typeof v[k]===typeof fresh[k])
  for(let [k,x] of Object.entries(v)){
@@ -765,6 +805,7 @@ function transfer62(text){
  if(v.duel56)check(v.duel56.ally==null||[0,1,2].includes(v.duel56.ally))
  check(v.stock===undefined||Array.isArray(v.stock))
  if(v.p===9||v.casualPlace===9||v.notes)check([3,4].includes(v.notes?.length)&&v.notes.every(n=>n<=2))
+ check(chapter82Valid(v))
  return {...v,manualTime:pack.time}
 }
 function export62(){
@@ -879,6 +920,7 @@ const cinemaWords79={
  chapter2:['จบบทที่ ๒','Chapter II complete','ของขวัญจากต้นน้ำ','A gift from the river','#9bffe277'],
  chapter3:['จบบทที่ ๓','Chapter III complete','กังหันหมุนอีกครั้ง','The mill turns again','#ffd28177'],
  chapter4:['จบบทที่ ๔','Chapter IV complete','แสงดาวนำทาง','A star to guide us home','#ffe7a977'],
+ chapter5:['จบบทที่ ๕','Chapter V complete','คำสัญญาแห่งแสงจันทร์','A promise under the moon','#c8ddff77'],
  naga:['พรแห่งนาคา','Naga blessing','พลังแห่งสายน้ำ','Power of the river','#6eeaff77'],
  cat:['เพลิงทองเจ้าถ่าน','Jao Than’s golden flame','พลังคู่หู','Companion power','#ffb56f77'],
  magic:['พลังเวท','Magic','ประกายแห่งมนตรา','A magical spark','#c6b0ff77'],
@@ -998,6 +1040,9 @@ if(p===18){name=kk;line=s.stitch==='sew'?t('บัวคำปักดาว �
 actions=go('shine',t('แขวนโคมไว้ให้คนกลับบ้าน','Hang the lantern for travellers'))}
 if(p===19){name=elder;line=t('ปู่เก็บผ้าผืนนี้ไว้ตั้งหลายปี คืนนี้ดาวของย่าได้ออกมานำทางคนอีกครั้งแล้ว','I kept that cloth for years. Tonight her star guides people home again.')+'<br>✧ '+lantern+' · +60 XP';actions=go('bonds','♥ '+friends)+back}
 if(p===4){name=kk;line=r===3?t('มัดครบสามฟ่อนแล้ว! เอาไปส่งที่กาดกันเถอะ','Three bundles! Let’s deliver them to market.'):s.sold?t('วันนี้ส่งข้าวแล้ว กลับมาพรุ่งนี้นะ','Delivered today. Come back tomorrow.'):t('ยายรอข้าวสามฟ่อนอยู่ที่กาด เรามาช่วยกันเถอะ','Grandma needs three bundles at the market.');actions=s.sold?go('p6',home):r===3?go('p5',market):e<15||f<10?go('p6',t('กลับบ้านพักฟื้น','Go home to rest')):go('rice',daily+' · −15 ⚡')}
+const chapterTitle82=t('บทที่ ๕ • คำสัญญาแห่งแสงจันทร์','Chapter V • A promise under the moon');
+const open82=mode==='story'&&!title&&s.star===3&&s.mill===3;
+if(open82&&[0,19].includes(p))actions=go('chapter82',chapterTitle82+(s.chapter82===4?' ✓':''))+actions;
 let names=t(['เตียงไม้สัก','ตู้เสื้อผ้า','โต๊ะน้ำชา','เก้าอี้','โคมตั้งพื้น','กล้วยไม้','หีบไม้','พรมทอ','เตียงม่าน'],['Teak bed','Wardrobe','Tea table','Chair','Lantern','Orchid','Chest','Rug','Canopy bed']),shop=t('ร้านเฟอร์นิเจอร์','Furniture shop'),decorate=t('จัดบ้าน','Decorate'),capacity=s.level+3
 if(p===5){name=t('ยายคำ','Grandma');line=t('ข้าวสามฟ่อน แลกเงิน 25 เหรียญกับประสบการณ์ 20 แต้มจ้ะ','Three bundles earn 25 coins and 20 XP.');actions=(r===3?go('sell',t('ส่งข้าว','Deliver rice')):s.sold?back:go('p4',daily))+B('eat',t('กินข้าวเหนียว · 5 เหรียญ','Sticky rice · 5 coins'))}
 let supplies=t('วัตถุดิบ','Supplies'),workshop=t('ครัวและงานฝีมือ','Kitchen & crafts'),storage=t('อาหารและงานฝีมือ','Food & crafts'),stock=inventory()
@@ -1073,6 +1118,7 @@ if(p===6&&s.lamp)more+='<img class="dish" style="position:absolute;left:21%;top:
 if(modal==='bag'){head=bag;menu='◉ '+g+' · '+x+' XP<br>'+t('ใบแก้ว','Moonleaf')+' × '+n+' · '+t('ฟ่อนข้าว','Rice')+' × '+r+(q>=2?'<br>'+cat+' ♥ '+pet:'')+(q===3?'<br>'+t('กระดิ่งจันทร์','Moon bell')+' × 1':'')+(s.gift?'<br>✧ '+gift:'')+(s.mill===3?'<br>✧ '+pin:'')+(s.star===3?'<br>✧ '+lantern:'')+B('storeFood',storage)+B('toggleRain',parasol+' '+umbrella+' · '+(s.umbrella?'ON':'OFF'))+B('bonds','♥ '+friends)+B('p5',market)}
 
 if(modal==='journal'){head=journal;menu=fourth?ch4+go('p'+target,places[target])+B('p15',millTitle+' ✓')+B('p11',chapter+' ✓'):third?millTitle+go('p'+target,places[target])+B('p11',chapter+' ✓'):q===3?chapter+go('p'+target,s.stage?task:places[8]):t('บทที่ ๑ • เสียงในตะกร้า','Chapter I • The basket')+go('p'+(q===3?7:target),task);menu+=day+B('p'+(r===3?5:4),s.sold?t('ส่งข้าวแล้ว ✓','Delivered ✓'):daily+' · 25 ◉ + 20 XP')}
+if(modal==='journal'&&open82)menu=go('chapter82',chapterTitle82+(s.chapter82===4?' ✓':''))+menu;
 if(modal==='bonds'){
 head=friends
 let row=(img,n,v,why)=>'<div class="friend"><img alt="" src="s'+img+'.webp"><div><strong>'+n+' ♥ '+v+'</strong><br>'+why+'</div></div>'
@@ -1111,11 +1157,40 @@ if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 �
 if(modal==='settings'){
  head='LANNA KAB';
  const flag80=v=>v?'ON':'OFF',group80=(label,items)=>'<div class="settingGroup80"><strong>'+label+'</strong><div class="two80">'+items+'</div></div>';
- menu='<div class="settings80"><div class="status80">Cinematic Anime 3D · v0.81 BETA<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+'</div>'+
+ menu='<div class="settings80"><div class="status80">Cinematic Anime 3D · v0.82 BETA<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+'</div>'+
  group80(t('ทั่วไป','General'),B('lang','ไทย / English')+B('mute',t('เสียง','Sound')+' · '+flag80(s.sound)))+
  group80(t('ภาพและเอฟเฟกต์','Graphics & effects'),B('eco80',t('ประหยัดทรัพยากร','Eco graphics')+' · '+flag80(eco80))+B('motion',t('การเคลื่อนไหว','Motion')+' · '+flag80(moving))+B('depth75','2.5D · '+flag80(depth75))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematics')+' · '+flag80(cinemaOn79))+B('titlePref81',t('บรรยากาศหน้าแรก','Title ambience')+' · '+t(['ตามวัน','แสงเช้า','หมอก','แสงเย็น','แสงจันทร์'],['Daily','Dawn','Mist','Dusk','Moonlight'])[titlePref81]))+
  group80(t('ข้อมูลเกม','Game data'),B('slots60',t('ช่องเซฟ','Save slots'))+B('pass59',t('สำรองตัวละคร','Character backup'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen'))))+'</div>';
 }
+if(modal==='chapter82'){
+ head=chapterTitle82;
+ if(!open82)menu=t('เล่นเนื้อเรื่องบทที่ ๔ ให้จบก่อน','Complete story Chapter IV first.');
+ else{
+ const phase=s.chapter82??0,route=s.route82??0;
+ const symbols=['☾','✧','❧'],names82=t(['จันทร์','ดาว','ใบไม้'],['Moon','Star','Leaf']);
+ const scenes=[19,8,9,10,19],locations=t(['ลานโคมดาว','สะพานในหมอก','ศิลาจันทรา','ลานกวางขาว','รุ่งอรุณแห่งคำสัญญา'],['Lantern square','Misty bridge','Moonstone','White stag glade','Dawn of the promise']);
+ let text82='',ctrl82='';
+ if(phase===0){
+ text82=t('หลังแขวนโคมของย่า เจ้าถ่านพบเศษผ้าสีเงินใต้โคม มีข้อความของคนทอผ้าในอดีต: หากแสงดาวดับลง จงนำคำสัญญากลับคืนสู่ลำห้วย บัวคำชวนคำแก้วออกเดินทางก่อนฟ้าสาง','After Grandma’s lantern is hung, Jao Than finds silver cloth beneath it. An old weaver left a message: if the starlight fades, return the promise to the stream. Bua invites Kham Kaew to leave before dawn.');
+ ctrl82=go('begin82',t('ออกเดินทาง','Begin the journey'));
+ }else if(phase===1){
+ text82=t('หมอกปกคลุมสะพาน มีรอยเท้าเจ้าถ่านและเส้นด้ายของย่าพาดไปคนละทาง เราจะเชื่อสิ่งใดดี?','Mist covers the bridge. Jao Than’s pawprints and Grandma’s thread lead in different directions. Which will we trust?');
+ ctrl82=go('path821',t('ตามเจ้าถ่าน','Follow Jao Than'))+B('path822',t('ตามเส้นด้ายเงิน','Follow the silver thread'));
+ }else if(phase===2){
+ const order=chapterOrder82(route);
+ text82=route===1?t('เจ้าถ่านเขี่ยศิลาเผยลายดาว จันทร์ และใบไม้ แตะตราตามลำดับที่มันพบ','Jao Than uncovers star, moon and leaf markings. Touch the seals in the order he found them.'):t('เส้นด้ายสะท้อนลายใบไม้ จันทร์ และดาวบนศิลา แตะตราตามลำดับรอยด้าย','The thread reflects leaf, moon and star markings. Touch the seals in that order.');
+ ctrl82='<div class="clue82">'+order.map(i=>symbols[i]+' '+names82[i]).join(' → ')+'<br>'+t('สำเร็จ ','Progress ')+(s.steps82||0)+'/3</div><div class="seals82">'+names82.map((n,i)=>B('seal82'+i,'<strong>'+symbols[i]+'</strong>'+n)).join('')+'</div>';
+ }else if(phase===3){
+ text82=t('ศิลาเปิดทางสู่ลานกวางขาว กวางฝากเมล็ดจันทร์ไว้ให้เลือก: ปลูกไว้ริมลำห้วยเพื่อให้ทุกคนเห็นทาง หรือฝากไว้กับโคมของปู่เพื่อรักษาความทรงจำของย่า','The stone opens a path to the white stag. It offers a moonseed: plant it by the stream to guide everyone, or leave it with Grandpa’s lantern to preserve Grandma’s memory.');
+ ctrl82=go('end821',t('ปลูกเมล็ดจันทร์ริมลำห้วย','Plant the moonseed by the stream'))+B('end822',t('ฝากเมล็ดจันทร์ไว้กับโคม','Keep it with the lantern'));
+ }else{
+ text82=s.end82===1?t('ต้นอ่อนเปล่งแสงริมลำห้วย เจ้าถ่านเดินนำชาวบ้านกลับเรือน บัวคำยิ้ม: คำสัญญานี้เป็นของทุกคนแล้ว','A glowing seedling lights the stream. Jao Than guides the villagers home. Bua smiles: the promise belongs to everyone now.'):t('โคมของปู่ส่องแสงสีเงิน ปู่เล่าเรื่องย่าให้เด็กในหมู่บ้านฟัง เจ้าถ่านนอนฟังอยู่ข้างเท้า','Grandpa’s lantern shines silver. He tells the village children Grandma’s stories while Jao Than rests at his feet.');
+ ctrl82='<div class="reward82">✧ '+t(s.end82===1?'เมล็ดจันทร์แห่งชุมชน':'เมล็ดจันทร์แห่งความทรงจำ',s.end82===1?'Moonseed of community':'Moonseed of memories')+'<br>+75 XP · +20 ◉</div>'+go('journal',t('กลับบันทึกภารกิจ','Return to journal'));
+ }
+ menu='<div class="ch82"><div class="progress82" aria-label="'+phase+'/4">'+[1,2,3,4].map(i=>'<i class="'+(i<=phase?'on82':'')+'"></i>').join('')+'</div><div class="scene82"><img src="s'+scenes[phase]+'.webp" alt=""><span>'+locations[phase]+'</span></div><div class="story82">'+text82+'</div>'+ctrl82+'</div>';
+ }
+}
+
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1174,7 +1249,7 @@ menu+=(pet>=6?'✓ ':'')+t('♥ 6 เก็บเกี่ยวได้ผั�
 }}
 let best=t('สถิติสูงสุด','Best'),play=t('เริ่มเล่น','Play'),reward=t('60 คะแนนขึ้นไป รับ 5 เหรียญ และ 5 XP','60+ points earns 5 coins and 5 XP')
 if(modal==='rank'){head=t('สถิติบนเครื่องนี้','Local records');menu='Arcade · '+(s.topBest||0)+' / 100<br>Mystery · '+(s.pairBest||0)+' / 100'+B('arcade','Arcade')+B('mystery','Mystery')}
-if(modal==='album'){head=t('ของสะสม','Collection');menu='◉ '+g+' · '+x+' XP<br>'+[q===3?t('กระดิ่งจันทร์','Moon bell'):'◇',s.gift?gift:'◇',fourth?pin:'◇',s.star===3?lantern:'◇'].join(' · ')+'<div class="fgrid">'+cost.map((_,i)=>has(i)?piece(i):'<div>◇</div>').join('')+'</div>'+B('bonds','♥ '+friends)}
+if(modal==='album'){head=t('ของสะสม','Collection');menu='◉ '+g+' · '+x+' XP<br>'+[q===3?t('กระดิ่งจันทร์','Moon bell'):'◇',s.gift?gift:'◇',fourth?pin:'◇',s.star===3?lantern:'◇',s.chapter82===4?t(s.end82===1?'เมล็ดจันทร์แห่งชุมชน':'เมล็ดจันทร์แห่งความทรงจำ',s.end82===1?'Moonseed of community':'Moonseed of memories'):'◇'].join(' · ')+'<div class="fgrid">'+cost.map((_,i)=>has(i)?piece(i):'<div>◇</div>').join('')+'</div>'+B('bonds','♥ '+friends)}
 if(modal==='arcade'||modal==='topInfo'||modal==='spin'){
 head=t('ลูกข่างประลอง','Spinning top')
 menu='<svg id="topToy" viewBox="0 0 100 100"><path fill="#7b2046" stroke="#ad6618" stroke-width="4" d="M45 5H55V21Q106 29 88 58L50 94 12 58Q-6 29 45 21Z"/><ellipse cx="50" cy="38" rx="41" ry="16" fill="#ffa93d"/><ellipse cx="50" cy="34" rx="30" ry="10" fill="#22569c"/><path d="M16 59Q50 73 84 59M29 71Q50 82 71 71" fill="none" stroke="#ffcb51" stroke-width="5"/><circle cx="50" cy="30" r="10" fill="#ffcf52"/></svg>'
@@ -1858,6 +1933,7 @@ s['neighbor'+i]=v;render();return
 if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
+if(/^(begin82|path82[12]|seal82[0-2]|end82[12])$/.test(id)&&modal==='chapter82'&&mode==='story'&&!title){const result=chapterAction82(s,id);render(result==='retry'?t('ลำดับยังไม่ถูก ลองใหม่ได้','Try the sequence again'):result==='complete'?'+75 XP · +20 ◉':'');if(result==='complete')show79('chapter5');return}
 if(id==='titlePref81'&&modal==='settings'){titlePref81=(titlePref81+1)%5;try{localStorage.setItem('lk.visual.title81',String(titlePref81))}catch{}render();return}
 if(id==='eco80'&&modal==='settings'){eco80=!eco80;try{localStorage.setItem('lk.visual.eco80',eco80?'on':'off')}catch{}render();return}
 if(id==='cinemaOn79'&&modal==='settings'){cinemaOn79=!cinemaOn79;try{localStorage.setItem('lk.visual.cinema79',cinemaOn79?'on':'off')}catch{}render();return}
