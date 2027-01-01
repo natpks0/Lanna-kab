@@ -313,6 +313,33 @@ main.depth75:not(.paused75) #depth75:before{animation:light75 8s ease-in-out inf
 @media(pointer:coarse){main.depth75:not(.paused75) #art{animation:camera75 12s ease-in-out infinite alternate}}
 @keyframes camera75{from{scale:1}to{scale:1.018}}
 @media(prefers-reduced-motion:reduce){main.depth75 #art,main.depth75 #ghost{transform:none;transition:none;will-change:auto}main.depth75 #depth75{display:none}}
+
+/* v0.76: atmospheric layers on the original atlas, preserving hit regions. */
+#village.map76 #terrain{overflow:hidden;isolation:isolate}
+#village.map76 .atmos76{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#village.map76 .atmos76::before,#village.map76 .atmos76::after{content:'';position:absolute;pointer-events:none;inset:0}
+#village.map76 .atmos76::before{background:radial-gradient(ellipse at 14% 12%,#fff0b840,transparent 42%);mix-blend-mode:screen}
+#village.map76 .atmos76::after{background:radial-gradient(ellipse at 50% 47%,transparent 54%,#172b2580 110%);box-shadow:inset 0 0 22px #24101b38}
+#village.map76[data-sky76="mist"] .atmos76::before{background:radial-gradient(ellipse at 15% 20%,#d5eeff85,transparent 48%),radial-gradient(ellipse at 80% 70%,#d5eeff52,transparent 48%)}
+#village.map76[data-sky76="rain"] .atmos76::before{background:linear-gradient(160deg,#8fbadd50,transparent 58%)}
+#village.map76[data-sky76="night"] .atmos76::before{background:radial-gradient(ellipse at 82% 10%,#b3c7ff65,transparent 46%)}
+#village.map76[data-sky76="dusk"] .atmos76::before{background:radial-gradient(ellipse at 8% 16%,#ffb77170,transparent 48%)}
+#village.map76 .land{z-index:1}
+#village.map76 .land span{box-shadow:0 0 0 1px #8f531d,0 3px 0 #572e1b,0 6px 12px #231d1877,inset 0 1px 1px #fff8;transition:filter .18s,box-shadow .18s}
+#village.map76 .land:not(.locked):hover span,#village.map76 .land:focus-visible span{filter:brightness(1.12)}
+#village.map76 .land.here{z-index:2}
+#village.map76 .land.here span{box-shadow:0 0 0 1px #95ffcc,0 3px 0 #17483b,0 0 15px #8affaa70}
+#village.map76 .land.here:not(.plaza):after{box-shadow:0 0 0 3px #fff3,0 0 13px #ffdc8b}
+#village.map76 .land.quest76:not(.locked) span{border-color:#fff1a3;box-shadow:0 0 0 1px #a86e1c,0 3px 0 #71401a,0 0 13px #ffdf6580}
+#village.map76 #terrain .mq{z-index:3}
+#village.map76 #terrain .exitMap,#village.map76 #terrain #modal-city58,#village.map76 #terrain .mapName{z-index:4}
+#village.map76 #mapInfo{background:linear-gradient(90deg,#44232a,#1f4942,#44232a);padding:1.2cqw 1cqw}
+#village.map76 .legend76{display:flex;justify-content:center;flex-wrap:wrap;gap:1.2cqw 3cqw;padding:.8cqw 2cqw;color:#f9e6bc;font-size:3.1cqw;line-height:1.3}
+#village.map76 .legend76 i{font-style:normal;color:#8bffce}
+#village.map76 .legend76 i:nth-child(2){color:#ffdf7a}
+#village.map76:not(.still76) .atmos76::before{animation:mapLight76 7s ease-in-out infinite alternate}
+@keyframes mapLight76{from{opacity:.58;translate:-1% 0}to{opacity:1;translate:1% 1%}}
+@media(prefers-reduced-motion:reduce){#village.map76 .atmos76::before{animation:none!important}#village.map76 .land span{transition:none}}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div></main>
 <script>
@@ -882,7 +909,7 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.75<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.76<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1065,17 +1092,18 @@ if(modal==='map'){
 let casual=mode==='casual',complete=fourth&&s.star===3
 let zone=j=>[2,7,10].includes(j)?0:[8,9].includes(j)?1:j===6?2:j===5?3:[4,12,13,14,15].includes(j)?6:7
 let here=zone(p),quest=casual?(s.sold?6:r===3?5:4):target
+let activeQuest76=!(casual?s.sold:complete),marker76=zone(quest),sky76=h===3?'night':w===1?'rain':w===2?'mist':h===2?'dusk':'sun'
 let dest=[
 [q===1?'p2':'p7',wood,4,12,34,17,!q||casual],
 [s.stage===1?'p9':'falls',t('น้ำตกสามเสียง','Echo Falls'),64,12,33,17.5,!s.stage||casual],
 ['p6',home,4,31,28,16.7],['p5',market,72,31,24,15],
 ['garden',garden,3,58,33,17.8],['pond',t('จุดตกปลา','Fishing dock'),67,58,30,18],
 ['p4',farm,28,78,40,18],['p0',t('ลานหมู่บ้าน','Village plaza'),35,44,30,17]]
-let route=dest.map(([id,l,x,y,wid,ht,locked],i)=>'<button id="modal-'+(locked?'lock'+i:id)+'" class="land '+(i===7?'plaza ':'')+(locked?'locked ':here===i?'here ':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+wid+'%;height:'+ht+'%"><span>'+(locked?'🔒 ':'')+l+'</span></button>').join('')
+let route=dest.map(([id,l,x,y,wid,ht,locked],i)=>'<button id="modal-'+(locked?'lock'+i:id)+'" class="land '+(i===7?'plaza ':'')+(locked?'locked ':here===i?'here ':'')+(depth75&&activeQuest76&&marker76===i?'quest76 ':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+wid+'%;height:'+ht+'%"><span>'+(locked?'🔒 ':'')+l+'</span></button>').join('')
 let marker=zone(quest),[mx,my]=[[28,16],[84,16],[23,33],[80,33],[21,61],[76,62],[50,80],[57,39]][marker]
 let tip=casual?(s.sold?t('ส่งข้าวแล้ว','Delivered'):daily):task
 let light=h===3?'#11174a70':h===2?'#b2431738':w===1?'#13346444':'transparent'
-atlas='<div id="village" role="dialog" aria-label="'+map+'"><div id="terrain" style="--light:'+light+'">'+(w===1?rainFX:w===2?'<div id="mist"></div>':'')+(s.en?'<div class="mapName">Doi Kham</div>':'')+route+((casual?s.sold:complete)?'':'<button class="mq" aria-label="'+tip+'" id="modal-route'+quest+'" style="left:'+mx+'%;top:'+my+'%">!</button>')+B('modal-city58',t('เชียงใหม่','Chiang Mai'))+B('close','×','exitMap')+'</div><div id="mapInfo"><strong>◆ '+dest[here][1]+'</strong> · '+clock+' · '+weather[w]+'</div><div id="mapnav">'+B('modal-companion',cat+' ♥ '+pet)+B('modal-journal','! '+tip,'questbtn')+B(casual?'modal-title':'modal-backMap',casual?t('หน้าแรก','Home'):t('กลับ','Back'))+'</div></div>'
+atlas='<div id="village" class="'+(depth75?'map76 ':'')+(moving?'':'still76')+'" data-sky76="'+sky76+'" role="dialog" aria-label="'+map+'"><div id="terrain" style="--light:'+light+'">'+(depth75?'<div class="atmos76" aria-hidden="true"></div>':'')+(w===1?rainFX:w===2?'<div id="mist"></div>':'')+(s.en?'<div class="mapName">Doi Kham</div>':'')+route+((casual?s.sold:complete)?'':'<button class="mq" aria-label="'+tip+'" id="modal-route'+quest+'" style="left:'+mx+'%;top:'+my+'%">!</button>')+B('modal-city58',t('เชียงใหม่','Chiang Mai'))+B('close','×','exitMap')+'</div><div id="mapInfo"><strong>◆ '+dest[here][1]+'</strong> · '+clock+' · '+weather[w]+'</div>'+(depth75?'<div class="legend76"><i>◆ '+t('ตำแหน่งปัจจุบัน','You are here')+'</i>'+(activeQuest76?'<i>! '+t('ภารกิจ','Quest')+'</i>':'')+'<span>🔒 '+t('ยังไม่ปลดล็อก','Locked')+'</span></div>':'')+'<div id="mapnav">'+B('modal-companion',cat+' ♥ '+pet)+B('modal-journal','! '+tip,'questbtn')+B(casual?'modal-title':'modal-backMap',casual?t('หน้าแรก','Home'):t('กลับ','Back'))+'</div></div>'
 }
 if(modal==='lock0'||modal==='lock1'){
 head=modal==='lock0'?wood:t('น้ำตกสามเสียง','Echo Falls')
