@@ -369,6 +369,34 @@ main.depth75:not(.paused75) #depth75:before{animation:light75 8s ease-in-out inf
 @keyframes petSpark77{0%{opacity:0;transform:translateY(5px) scale(.65)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1.15)}}
 #modal-petReplay77{font-size:3.6cqw;padding:1.2cqw}
 @media(prefers-reduced-motion:reduce){#speaker.actor77 #actor,#player.player77 i,.petStage77 .petPic,.petStage77 .spark77{animation:none!important}.petStage77 .spark77{display:none}}
+
+/* v0.78: fixed-camera home diorama, lighting and furniture depth. */
+main.home78.depth75 #art,main.home78.depth75 #ghost{transform:none;animation:none;transition:none;will-change:auto}
+main.home78 #depth75{display:none}
+.homeLight78{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.homeLight78::before,.homeLight78::after{content:'';position:absolute;inset:0;pointer-events:none}
+.homeLight78::before{background:radial-gradient(ellipse at 20% 25%,#fff0bc42,transparent 46%);mix-blend-mode:screen}
+.homeLight78::after{background:linear-gradient(0deg,#21112538,transparent 40%);box-shadow:inset 0 0 15px #3b183930}
+.homeLight78[data-light="1"]::before{background:radial-gradient(ellipse at 22% 26%,#ffd27878,transparent 57%),radial-gradient(ellipse at 79% 52%,#ffb34f32,transparent 45%)}
+.homeLight78[data-light="2"]::before,.homeLight78[data-hour="3"][data-light="0"]::before{background:radial-gradient(ellipse at 78% 16%,#bbd9ff6a,transparent 52%)}
+.homeLight78[data-lamp="yes"]::after{background:radial-gradient(ellipse at 58% 31%,#ffc35a3a,transparent 50%),linear-gradient(0deg,#21112538,transparent 40%)}
+.homeLight78[data-lamp="yes"]::before{animation:roomGlow78 5s ease-in-out infinite alternate}
+@keyframes roomGlow78{from{opacity:.72}to{opacity:1}}
+#floor.homeFloor78,.room53.roomDepth78{isolation:isolate}
+#floor.homeFloor78 button,.room53.roomDepth78 button{z-index:var(--layer78,1)}
+#floor.homeFloor78 button:has(.piece)::before,.room53.roomDepth78 button:has(.piece)::before{content:'';position:absolute;left:14%;right:14%;bottom:5%;height:16%;background:radial-gradient(ellipse,#28152291,transparent 72%);pointer-events:none;z-index:0}
+#floor.homeFloor78 .piece,.room53.roomDepth78 .piece{position:relative;z-index:1;filter:drop-shadow(1px 5px 3px #29132285)}
+#floor.homeFloor78 button:focus-visible{outline:2px solid #ffe5a2}
+#floor.homeFloor78 button:hover .piece{filter:drop-shadow(0 2px 5px #ffdb85aa)}
+.room53.roomDepth78 .homeLight78{z-index:0}
+.room53.roomDepth78 button[aria-pressed=true]{z-index:12;box-shadow:0 0 0 2px #c38c35,0 0 13px #ffeab399}
+.room53.roomDepth78 button b{z-index:3}
+.room53.preview78 button{pointer-events:none;border-color:transparent;background:transparent;box-shadow:none!important}
+.room53.preview78 button b,.room53.preview78 button:not(:has(.piece)){visibility:hidden}
+.roomLabel78{display:flex;align-items:center;justify-content:space-between;gap:2cqw;font-size:3.4cqw;color:#713321}
+.roomLabel78 strong{color:#12634f}
+.roomLabel78 button{font-size:3.35cqw;padding:1cqw 2cqw;min-height:36px}
+@media(prefers-reduced-motion:reduce){.homeLight78::before{animation:none!important}}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div></main>
 <script>
@@ -505,9 +533,11 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){clearTimeout(faceTimer);const speaker=$('speaker');if(speaker)speaker.dataset.speaking77='no';const face=$('actor');if(face)face.style.backgroundPositionX=cues51[mood51].idle*100/3+'%'}
  else if(!title&&!modal)perform('')
 });
-let draft53=null,undo53=[],slot53=0
+let draft53=null,undo53=[],slot53=0,preview78=false
 const coords53=[[1,38,46],[48,45,21],[69,42,29],[36,1,28],[5,4,26],[69,4,25]]
 const tint53=k=>'<div class="tint53 theme'+k+'"></div>'
+const roomLight78=(light,layout,h)=>depth75?'<div class="homeLight78" aria-hidden="true" data-light="'+light+'" data-hour="'+h+'" data-lamp="'+(layout.includes('4')?'yes':'no')+'"></div>':'';
+const roomLayer78=y=>Math.round(10-y/5);
 function set53(change){
  undo53.push(draft53);if(undo53.length>30)undo53.shift()
  draft53={...draft53,...change}
@@ -732,6 +762,7 @@ function scene75(p,w,h){
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const active=depth75&&moving&&!title&&!reduced;
  stage75.classList.toggle('depth75',active);
+ stage75.classList.toggle('home78',!title&&p===6);
  stage75.classList.toggle('paused75',!!modal);
  stage75.dataset.depth75=([7,8,9,17,18,19].includes(p)||h===3)?'night':w===1?'rain':w===2?'mist':'sun';
  if(!active||modal)reset75();
@@ -842,9 +873,9 @@ if(p===5)actions+='<div class="row">'+B('shop',shop)+B('supply',supplies)+'</div
 if(p===6){
 name=home;line=t('เรือนระดับ ','Home level ')+s.level+' · '+t('แตะของหรือช่อง + เพื่อจัดบ้าน','Tap furniture or + to decorate')
 actions=go('sleep',t('นอนถึงเช้า • ฟื้นพลังเต็ม','Sleep • Full recovery'))+'<div class="row">'+B('furnish',decorate)+B('work',t('ครัว','Kitchen'))+back+'</div>'
-more=tint53(s.light53||0)+'<div id="floor">'+coords53.slice(0,capacity).map(([x,y,w],j)=>{
+more=tint53(s.light53||0)+roomLight78(s.light53||0,s.layout,h)+'<div id="floor" class="'+(depth75?'homeFloor78':'')+'">'+coords53.slice(0,capacity).map(([x,y,w],j)=>{
 let c=s.layout[j]
-return '<button id="slot'+j+'" aria-label="'+(c==='-'?decorate:names[c])+' '+(j+1)+'" class="'+(c==='-'?'vacant':'')+'" style="--x:'+x+'%;--y:'+y+'%;--w:'+w+'%">'+(c==='-'?'':piece(+c))+'</button>'}).join('')+'</div>'
+return '<button id="slot'+j+'" aria-label="'+(c==='-'?decorate:names[c])+' '+(j+1)+'" class="'+(c==='-'?'vacant':'')+'" style="--layer78:'+roomLayer78(y)+';--x:'+x+'%;--y:'+y+'%;--w:'+w+'%">'+(c==='-'?'':piece(+c))+'</button>'}).join('')+'</div>'
 }
 let bag=t('กระเป๋า','Bag'),map=t('แผนที่','Map'),journal=t('ภารกิจ','Quests'),menu='',head='',day=t('วันที่ ','Day ')+d
 if(free){
@@ -862,13 +893,13 @@ if(modal==='shop'){
  menu='<div class="fgrid">'+names.map((nm,i)=>'<button '+(has(i)?'disabled':'')+' id="offer'+i+'">'+piece(i)+nm+'<small>'+(has(i)?t('มีแล้ว','Owned'):'◉ '+cost[i])+'</small></button>').join('')+'</div>'+go(p===6?'furnish':'p6',p===6?decorate:home)
 }
 if(modal==='furnish'&&p===6){
- draft53??={layout:s.layout,light:s.light53||0}
+ if(!draft53){draft53={layout:s.layout,light:s.light53||0};preview78=false}
  let {layout,light}=draft53,cur=layout[slot53],changed=layout!==s.layout||light!==(s.light53||0)
  let lights=t(['แสงเดิม','แสงอุ่น','แสงจันทร์'],['Original','Warm','Moonlight'])
  head=decorate+' · '+t('ระดับ ','Lv. ')+s.level+coins
- menu='<div class="room53">'+tint53(light)+coords53.slice(0,capacity).map(([x,y,w],i)=>{
+ menu='<div class="roomLabel78"><strong>'+t('จัดวาง ','Placed ')+layout.slice(0,capacity).split('').filter(c=>c!=='-').length+' / '+capacity+'</strong>'+B('preview78',preview78?t('กลับไปจัดห้อง','Edit layout'):t('ดูห้องเต็ม','Preview room'))+'</div><div class="room53 '+(depth75?'roomDepth78 ':'')+(preview78?'preview78':'')+'">'+tint53(light)+roomLight78(light,layout,h)+coords53.slice(0,capacity).map(([x,y,w],i)=>{
  let c=layout[i]
- return '<button id="slot'+i+'" aria-pressed="'+(i===slot53)+'" aria-label="'+(i+1)+' '+(c==='-'?t('ว่าง','Empty'):names[c])+'" style="--x:'+x+'%;--y:'+y+'%;--w:'+w+'%"><b>'+(i+1)+'</b>'+(c==='-'?'+':piece(+c))+'</button>'
+ return '<button id="slot'+i+'" '+(preview78?'disabled ':'')+'aria-pressed="'+(i===slot53)+'" aria-label="'+(i+1)+' '+(c==='-'?t('ว่าง','Empty'):names[c])+'" style="--layer78:'+roomLayer78(y)+';--x:'+x+'%;--y:'+y+'%;--w:'+w+'%"><b>'+(i+1)+'</b>'+(c==='-'?'+':piece(+c))+'</button>'
  }).join('')+'</div><small>'+t('แตะช่องแล้วเลื่อนเลือกของ','Tap a slot, swipe for items')+' · '+(slot53+1)+' / '+capacity+'</small>'
  let ids=cost.map((_,i)=>i).filter(i=>has(i)&&((i===0||i===8)===(slot53===0)))
  menu+='<div class="shelf53">'+ids.map(i=>'<button id="put'+slot53+i+'" '+(cur===String(i)?'disabled':'')+'>'+piece(i)+names[i]+(cur===String(i)?' ✓':layout.includes(String(i))?' ↔':'')+'</button>').join('')+(slot53&&cur!=='-'?B('put'+slot53+'-',t('เก็บเข้าคลัง','Store')):'')+'</div>'
@@ -944,7 +975,7 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.77<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.78<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1649,7 +1680,7 @@ if(id==='close'||id==='title'||id==='yes'){draft53=null;undo53=[];slot53=0}
 if(s.p===6&&/^slot[0-5]$/.test(id)&&+id[4]<s.level+3){slot53=+id[4];modal='furnish';render();return}
 if(draft53&&s.p===6&&['light53','undo53','save53'].includes(id)){
  if(id==='save53'){
- s.layout=draft53.layout;s.light53=draft53.light;draft53=null;undo53=[];slot53=0
+ s.layout=draft53.layout;s.light53=draft53.light;draft53=null;undo53=[];slot53=0;preview78=false
  render(t('บันทึกห้องแล้ว','Room saved'));return
  }
  if(id==='light53')set53({light:(draft53.light+1)%3})
@@ -1686,6 +1717,7 @@ s['neighbor'+i]=v;render();return
 if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
+if(id==='preview78'&&modal==='furnish'&&draft53&&s.p===6){preview78=!preview78;render();return}
 if(id==='speaker'){perform(lastLine51);return}
 if(id==='petReplay77'&&modal==='companion'){render();return}
 if(/^(cast51|pose51)[0-3]$/.test(id)||id==='stage51'){
