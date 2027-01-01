@@ -297,8 +297,24 @@ button svg{vertical-align:middle;width:7cqw;height:7cqw}
 #resume{letter-spacing:.02em}
 .sheet .frame71{background-image:url(gags71.png);background-size:303% 303%;aspect-ratio:1;width:min(100%,43dvh);margin:auto;border:2px solid #7d3c20;border-radius:3cqw}
 .nav71{display:flex;gap:2cqw}.nav71 button{flex:1;font-size:3.7cqw;padding:1.5cqw;min-height:42px}
+
+/* v0.75: non-destructive cinematic scene depth */
+#depth75{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+main.depth75 #depth75{display:block;background:linear-gradient(0deg,#190a1f38,transparent 26%,transparent 85%,#1c10251c)}
+main.depth75 #art,main.depth75 #ghost{transform:translate3d(var(--dx75,0px),var(--dy75,0px),0) scale(1.045);transition:transform .32s ease-out;will-change:transform}
+main.depth75 #depth75:before,main.depth75 #depth75:after{content:'';position:absolute;inset:-5%;pointer-events:none}
+main.depth75 #depth75:before{background:radial-gradient(ellipse at 13% 18%,var(--light75,#ffd38c32),transparent 48%);mix-blend-mode:screen;transform:translate3d(calc(var(--dx75,0px) * -1.4),calc(var(--dy75,0px) * -1.4),0);transition:transform .45s ease-out}
+main.depth75 #depth75:after{background:radial-gradient(ellipse at 50% 45%,transparent 54%,#160c2938 100%);transform:translate3d(calc(var(--dx75,0px) * -2),calc(var(--dy75,0px) * -2),0);transition:transform .5s ease-out}
+main.depth75[data-depth75="mist"] #depth75:before{background:radial-gradient(ellipse at 12% 35%,#c8edff48,transparent 53%),radial-gradient(ellipse at 85% 57%,#c8edff28,transparent 45%)}
+main.depth75[data-depth75="night"] #depth75:before{background:radial-gradient(ellipse at 83% 12%,#a3bcff45,transparent 44%)}
+main.depth75[data-depth75="rain"] #depth75:before{background:radial-gradient(ellipse at 30% 15%,#afd6ff2a,transparent 58%)}
+main.depth75:not(.paused75) #depth75:before{animation:light75 8s ease-in-out infinite alternate}
+@keyframes light75{from{opacity:.58}to{opacity:1}}
+@media(pointer:coarse){main.depth75:not(.paused75) #art{animation:camera75 12s ease-in-out infinite alternate}}
+@keyframes camera75{from{scale:1}to{scale:1.018}}
+@media(prefers-reduced-motion:reduce){main.depth75 #art,main.depth75 #ghost{transform:none;transition:none;will-change:auto}main.depth75 #depth75{display:none}}
 </style>
-<main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="ui"></div></main>
+<main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div></main>
 <script>
 const key='lk.vn.035',fresh={veg:0,eggs:0,omelet:0,owned:17,level:1,layout:"04----",hour:0,umbrella:false,star:0,mill:0,gates:0,stage:0,step:0,p:0,q:0,h:0,r:0,e:100,f:100,g:15,x:0,d:1,en:false,sound:true},$=id=>document.getElementById(id)
 let draft50,looks50
@@ -646,6 +662,28 @@ function memory72(){
  }
  return bits
 }
+let depth75=true;
+try{depth75=localStorage.getItem('lk.visual.depth75')!=='off'}catch{}
+const stage75=document.querySelector('main');
+const reset75=()=>{stage75.style.setProperty('--dx75','0px');stage75.style.setProperty('--dy75','0px')};
+function scene75(p,w,h){
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const active=depth75&&moving&&!title&&!reduced;
+ stage75.classList.toggle('depth75',active);
+ stage75.classList.toggle('paused75',!!modal);
+ stage75.dataset.depth75=([7,8,9,17,18,19].includes(p)||h===3)?'night':w===1?'rain':w===2?'mist':'sun';
+ if(!active||modal)reset75();
+}
+stage75.addEventListener('pointermove',ev=>{
+ if(ev.pointerType!=='mouse'||!stage75.classList.contains('depth75')||modal)return;
+ const r=stage75.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ const x=Math.max(-1,Math.min(1,(ev.clientX-r.left)/r.width*2-1));
+ const y=Math.max(-1,Math.min(1,(ev.clientY-r.top)/r.height*2-1));
+ stage75.style.setProperty('--dx75',(-x*Math.min(6,r.width*.009))+'px');
+ stage75.style.setProperty('--dy75',(-y*Math.min(8,r.height*.009))+'px');
+},{passive:true});
+stage75.addEventListener('pointerleave',reset75,{passive:true});
 function render(msg=''){
 const parasol=s.done64?baseParasol64.replace('#cf264e',['#c21f47','#e95d1e','#166f9b'][s.style64||0]).replace('#ff8465',['#ff8465','#ffbb67','#63d7e7'][s.style64||0]):baseParasol64
 rainPlot();if(mode==='casual')s.casualPlace=s.p
@@ -680,6 +718,7 @@ art.onload=fade;art.onerror=()=>old.remove()
 if(title){$('art').src='menu.webp';$('art').alt='LANNA KAB';$('art').style.objectFit='contain';last=-1}
 else if(p!==last){$('art').alt='';$('art').src='s'+p+'.webp';$('art').style.objectFit=[3,9,11,19].includes(p)?'fill':'cover';last=p}
 let free=[0,4,5,6].includes(p),h=s.hour,w=skyAt(d,h),times=['08:30','12:00','17:30','20:30'],weather=[t('ฟ้าโปร่ง','Clear'),t('ฝนตก','Rain'),t('หมอก','Mist')],symbol=['☀','☂','≋'],clock=(w===0&&h===3?'☾':symbol[w])+' '+times[h],umbrella=t('ร่มกระดาษสา','Paper umbrella'),rainy=free&&w===1&&p!==6
+scene75(p,w,h)
 if(p===0){
 line=[t('คำแก้ว! ตะกร้าข้าขยับเอง… ได้ยินเสียงนั่นไหม','Kham Kaew! My basket is moving… Listen closely.'),n<3?t('ใบแก้วจะส่องแสงอยู่ริมน้ำตก รีบไปก่อนแสงจะหายนะ','Look for glowing leaves by the falls. Hurry!'):t('ได้ครบแล้วหรือ มาเร็ว มันลืมตาแล้ว!','All three? Quick, it’s waking up!'),t('ดูสิ เจ้าถ่านทิ้งรอยเท้าสีทองไว้ มันอยากให้เราตามไปแน่เลย','Golden paw prints! I think it wants us to follow.'),t('พอได้ยินเสียงกระดิ่ง ข้าก็นึกถึงคืนที่เราพบเจ้าถ่านทุกที','Every little chime reminds me of our first night with Jao Than.')][q]
 actions=go('p'+(s.stage===3?4:target),q===0?t('คุยกับบัวคำ','Talk to Bua Kham'):q===3&&s.stage===3?daily:task)
@@ -843,7 +882,7 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.74<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.75<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -1722,6 +1761,7 @@ case'eat':if(s.f===100)msg=t('อิ่มแล้ว','Already full');else if(
 case'sleep':s.d++;s.hour=0;s.umbrella=false;s.e=s.f=100;s.sold=false;s.p=0;msg=t('เช้าวันที่ ','Day ')+s.d;break
 case'lang':s.en=!s.en;modal='settings';break
 case'motion':s.motion=!moving;modal='settings';break
+case'depth75':depth75=!depth75;try{localStorage.setItem('lk.visual.depth75',depth75?'on':'off')}catch{}modal='settings';break
 case'mute':s.sound=!s.sound;modal='settings';break
 case'start':if(!active61()&&latest61()){modal='slots60';break}
 case'continueRun':enter(s.recent||'story',true);break
