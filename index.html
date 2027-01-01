@@ -340,6 +340,35 @@ main.depth75:not(.paused75) #depth75:before{animation:light75 8s ease-in-out inf
 #village.map76:not(.still76) .atmos76::before{animation:mapLight76 7s ease-in-out infinite alternate}
 @keyframes mapLight76{from{opacity:.58;translate:-1% 0}to{opacity:1;translate:1% 1%}}
 @media(prefers-reduced-motion:reduce){#village.map76 .atmos76::before{animation:none!important}#village.map76 .land span{transition:none}}
+
+/* v0.77: layered expression portraits and companion animation. */
+#speaker.actor77{isolation:isolate;box-shadow:0 0 0 2px #723923,0 0 0 4px #edc078,0 5px 12px #32102499;transition:box-shadow .3s}
+#speaker.actor77::before,#speaker.actor77::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#speaker.actor77::before{z-index:-1;background:radial-gradient(ellipse at 24% 15%,#fff6b8,#c67b4b 45%,#66243c 90%)}
+#speaker.actor77::after{z-index:2;box-shadow:inset 0 0 0 1px #ffe7a3,inset 0 -5px 10px #3b132b66}
+#speaker.actor77 #actor{position:relative;z-index:1;transform-origin:50% 85%}
+#speaker.actor77[data-feel="wonder"]{--halo77:#ffd76e}
+#speaker.actor77[data-feel="joy"]{--halo77:#f8a1c4}
+#speaker.actor77[data-feel="soft"]{--halo77:#a8d7e2}
+#speaker.actor77[data-feel="calm"]{--halo77:#e9c38c}
+#speaker.actor77[data-speaking77="yes"]{box-shadow:0 0 0 2px #713b2a,0 0 0 4px #f2d28b,0 0 16px 4px var(--halo77)}
+#speaker.actor77[data-speaking77="yes"] #actor{animation:talk77 1.05s ease-in-out infinite}
+@keyframes talk77{0%,100%{scale:1;translate:0 0}48%{scale:1.018 1.035;translate:0 -1%}}
+#player.player77 i{transform-origin:50% 85%;animation:idle77 4.8s ease-in-out infinite}
+@keyframes idle77{0%,100%{scale:1}50%{scale:1.035;translate:0 -1%}}
+.petStage77{position:relative;isolation:isolate;overflow:hidden;border:2px solid #ae6825;border-radius:3cqw;height:44cqw;background:#422a31;box-shadow:0 4px 10px #55261144}
+.petStage77 .petPic{display:block;width:100%;height:100%;border:0;border-radius:0;object-fit:cover;transform-origin:50% 65%}
+.petStage77::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 16% 8%,#ffe5a42a,transparent 48%),linear-gradient(transparent 73%,#2d122d36);box-shadow:inset 0 0 13px #33152240}
+.petStage77[data-pose="0"] .petPic{animation:petIdle77 5.5s ease-in-out infinite alternate}
+.petStage77[data-pose="1"] .petPic{animation:petHappy77 1.1s ease-in-out 2}
+.petStage77[data-pose="2"] .petPic{animation:petIdle77 4s ease-in-out infinite alternate}
+.petStage77[data-pose="3"] .petPic{animation:petHappy77 1.35s ease-in-out 2}
+@keyframes petIdle77{from{scale:1.015}to{scale:1.055;translate:0 -1%}}
+@keyframes petHappy77{0%,100%{scale:1.025}45%{scale:1.075;translate:0 -1.3%}}
+.petStage77 .spark77{position:absolute;z-index:2;pointer-events:none;top:var(--y77);left:var(--x77);color:#ffe4a3;text-shadow:0 1px 3px #70263b;font-size:5cqw;animation:petSpark77 2.4s ease-out both;animation-delay:var(--delay77);opacity:0}
+@keyframes petSpark77{0%{opacity:0;transform:translateY(5px) scale(.65)}25%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1.15)}}
+#modal-petReplay77{font-size:3.6cqw;padding:1.2cqw}
+@media(prefers-reduced-motion:reduce){#speaker.actor77 #actor,#player.player77 i,.petStage77 .petPic,.petStage77 .spark77{animation:none!important}.petStage77 .spark77{display:none}}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div></main>
 <script>
@@ -456,12 +485,14 @@ function sceneMood(p,q,n,r,ready){
 }
 function perform(words){
  clearTimeout(faceTimer)
- let face=$('actor'),cue=cues51[mood51]
- if(!face||!moving||modal||title)return
+ let face=$('actor'),speaker=$('speaker'),cue=cues51[mood51]
+ if(speaker)speaker.dataset.speaking77='no'
+ if(!face||!moving||modal||title||document.hidden||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
  let start=performance.now(),end=start+Math.min(4800,words.length*60),blink=start+1800+Math.random()*1300,i=0
  function frame(){
-  if(face!==$('actor')||modal||title||!moving)return
+  if(face!==$('actor')||modal||title||!moving||document.hidden){if(speaker)speaker.dataset.speaking77='no';return}
   let now=performance.now(),closed=now>=blink
+  if(speaker)speaker.dataset.speaking77=now<end?'yes':'no'
   if(closed)blink=now+cue.pace+Math.random()*1400
   let col=closed?1:now<end?cue.beats[i++%cue.beats.length]:cue.idle
   face.style.backgroundPositionX=col*100/3+'%'
@@ -470,6 +501,10 @@ function perform(words){
  }
  frame()
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(faceTimer);const speaker=$('speaker');if(speaker)speaker.dataset.speaking77='no';const face=$('actor');if(face)face.style.backgroundPositionX=cues51[mood51].idle*100/3+'%'}
+ else if(!title&&!modal)perform('')
+});
 let draft53=null,undo53=[],slot53=0
 const coords53=[[1,38,46],[48,45,21],[69,42,29],[36,1,28],[5,4,26],[69,4,25]]
 const tint53=k=>'<div class="tint53 theme'+k+'"></div>'
@@ -909,7 +944,7 @@ menu+='<small>'+t('เรื่องต่อไปเมื่อสนิท�
 menu+=B('bonds',friends)
 }
 if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 ส่วน รางกลาง 3 ส่วน รางขวา 5 ส่วน ลองจับคู่ให้ได้ ','Left carries 2, middle 3, right 5. Find a combination that makes ')+s.goal}
-if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.76<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
+if(modal==='settings'){head='LANNA KAB';menu='Cinematic Anime 3D · v0.77<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+B('pass59',t('รหัสสำรองตัวละคร','Character backup code'))+B('lang','ไทย / English')+B('motion',t('การเคลื่อนไหว','Motion')+' · '+(moving?'ON':'OFF'))+B('depth75',t('มิติฉาก 2.5D','2.5D scene depth')+' · '+(depth75?'ON':'OFF'))+B('mute',t('เสียง','Sound')+' · '+(s.sound?'ON':'OFF'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen')))}
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
@@ -956,7 +991,7 @@ if(['bag','bonds','garden'].includes(modal))menu=B('companion',cat+' ♥ '+pet+'
 if(modal==='companion'){
 head=cat+' · '+day
 let pose=s.petDay===d?s.pose:0
-menu='<img class="petPic" alt="'+cat+'" src="pet'+pose+'.webp">'
+menu='<div class="petStage77" data-pose="'+pose+'"><img class="petPic" alt="'+cat+'" src="pet'+pose+'.webp">'+(moving&&pose>0?[0,1,2].map((j)=>'<span class="spark77" aria-hidden="true" style="--x77:'+ (24+j*25)+'%;--y77:'+(45-j%2*13)+'%;--delay77:'+j*.22+'s">'+(pose===3?'✦':'♥')+'</span>').join(''):'')+'</div>'+B('petReplay77',t('ดูท่าของเจ้าถ่านอีกครั้ง','Replay Jao Than’s pose'))
 if(q<2)menu+=t('ช่วยเจ้าถ่านทำแผลใน Story บทที่ ๑ แล้วกลับมาเยี่ยมกันนะ','Treat Jao Than in Story Chapter I to unlock care.')+go('story',t('ไปที่เนื้อเรื่อง','Open Story'))
 else{
 let action=(id,label,done)=>'<button id="'+id+'" '+(done?'disabled':'')+'>'+label+(done?' ✓':'')+'</button>'
@@ -1079,7 +1114,7 @@ if(modal==='pass59'){
  menu='<p>'+t('เก็บรหัสนี้ไว้ใช้เมื่อย้ายเครื่องหรือข้อมูลหาย กู้ได้เฉพาะตัวละคร ชื่อ และชุด เควสต์เดิมในเครื่องจะยังอยู่','Keep this code for a new device. Restores only your hero, name and outfit. Local quests stay intact.')+'</p><textarea id="code59" rows="4" style="width:95%;font-size:16px" spellcheck="false">'+code+'</textarea>'+(code?B('copy59',t('คัดลอกรหัส','Copy code')):'')+go('read59',t('ใช้รหัสนี้','Restore character'))
 }
 if(!title){
-if(p===6||p===0)more+='<button id="player" aria-label="'+who+'">'+outfit50(me50.j,me50.k)+'</button>'
+if(p===6||p===0)more+='<button id="player" class="player77" aria-label="'+who+'">'+outfit50(me50.j,me50.k)+'</button>'
 if(s.hero===1){
 if(p===0&&q===0&&mode==='story'){name=bua;line=t('ตะกร้าข้าขยับเอง! คำแก้ว มาช่วยข้าดูหน่อยสิ','My basket is moving! Kham Kaew, help me look.');actions=go('p1',t('เปิดตะกร้า','Open basket'))}
 if(p===1&&!q){name=bua;line=t('ข้าจะดูแลเจ้าตัวน้อย คำแก้ว ช่วยหาใบแก้วสามใบได้ไหม','I’ll hold it. Kham Kaew, can you find three moonleaves?');actions=go('accept',t('ให้คำแก้วไปหาใบแก้ว','Send Kham Kaew'))+B('comfort',t('ห่มผ้าให้มันก่อน','Wrap it up first'))}
@@ -1424,7 +1459,7 @@ name=rename50(name);line=rename50(line);actions=rename50(actions)
 }
 mood51=sceneMood(p,q,n,r,p===14&&flow()===s.goal)
 let cue51=cues51[mood51]
-let portrait=actor<0?'':'<button id="speaker" data-feel="'+mood51+'" aria-label="'+name+t(' เล่นท่าซ้ำ',' replay expression')+'"><span id="actor" style="--pace:'+cue51.pace+'ms;background-position-x:'+cue51.idle*100/3+'%;--row:'+actor*100/3+'%"></span></button>'
+let portrait=actor<0?'':'<button id="speaker" class="actor77" data-speaking77="no" data-feel="'+mood51+'" aria-label="'+name+t(' เล่นท่าซ้ำ',' replay expression')+'"><span id="actor" style="--pace:'+cue51.pace+'ms;background-position-x:'+cue51.idle*100/3+'%;--row:'+actor*100/3+'%"></span></button>'
 $('ui').innerHTML=atlas||(title?opening:'<header><div class="stats">'+meter('♥',f)+meter('ϟ',e)+'</div>'+B('bag','◉ '+g,'time')+B(free?'weather':'settings',free?clock:([7,8,9,17,18,19].includes(p)?'☾ ':p===3?'☀ ':'☀ ')+(p>=16?['18:00','18:30','19:00','19:30'][p-16]:p===15?'17:30':p===14?'14:00':p===13?'10:30':p===8?'21:00':p===9?'21:30':p===10?'05:45':p===11?'06:15':p===7?'20:30':p===3?'17:45':'08:30'),'time')+B('settings2','☰')+'</header>'+B('map',places[p],'place')+(p===14?'':more)+'<section>'+(p===14?more:'')+'<article>'+portrait+'<span class="plate">'+name+'</span>'+line+'</article>'+actions+'<nav>'+B('bag2','<b></b>'+bag)+B('map2','<b></b>'+map)+B('journal2','<b></b>'+journal)+'</nav></section>')+(menu?'<div class="mask"><div class="sheet' +(modal==='city58'||modal==='fest59'||modal==='river63'||modal==='bridge65'||modal==='craft64'||modal.startsWith('visit58')?' city58':['forest56','team57'].includes(modal)?' duel56':art49?' new49':modal==='bonds'||/52[01]$/.test(modal)?' folk52':'')+'" role="dialog"><h2>'+head+'</h2>'+menu.replace(/<button([^>]*?)id="/g,'<button$1id="modal-')+B('close',modal==='forest56'&&z56&&!z56.end?t('พักการต่อสู้','Pause'):draft53?t('ยกเลิกการจัดห้อง','Discard layout'):t('ปิด','Close'),'close')+'</div></div>':'')+(msg?'<div class="notice plate">'+msg+'</div>':'')
 clearTimeout(faceTimer)
 if(typeof window!=='undefined'&&!title&&!modal){
@@ -1652,6 +1687,7 @@ if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
 if(id==='speaker'){perform(lastLine51);return}
+if(id==='petReplay77'&&modal==='companion'){render();return}
 if(/^(cast51|pose51)[0-3]$/.test(id)||id==='stage51'){
  if(id==='stage51')pose51=(pose51+1)%4
  else if(id.startsWith('cast'))preview51=+id.slice(-1)
