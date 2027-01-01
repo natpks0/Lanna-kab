@@ -444,6 +444,28 @@ main.eco80 #speaker.actor77[data-speaking77="yes"] #actor{animation:none}
  .sheet{max-height:95%}
 }
 @media(min-width:768px) and (min-height:700px){.sheet button{min-height:40px}.sheet .room53 button{min-height:0}}
+
+/* v0.81: atmospheric title screen; original painted menu and hitboxes stay aligned. */
+#hub .titleMood81{position:absolute;inset:0 0 60%;pointer-events:none;overflow:hidden;isolation:isolate}
+.titleMood81 .wash81,.titleMood81 .cloud81,.titleMood81 .beam81{position:absolute;inset:0;pointer-events:none}
+.titleMood81 .wash81{background:radial-gradient(ellipse at 68% 32%,#ffce7655,transparent 57%);mix-blend-mode:screen}
+.titleMood81[data-mood="1"] .wash81{background:radial-gradient(ellipse at 25% 42%,#d7f6ff80,transparent 58%),radial-gradient(ellipse at 92% 62%,#d1ebff45,transparent 40%)}
+.titleMood81[data-mood="2"] .wash81{background:radial-gradient(ellipse at 82% 28%,#ff94795e,transparent 54%),radial-gradient(ellipse at 15% 56%,#edb3632d,transparent 42%)}
+.titleMood81[data-mood="3"] .wash81{background:radial-gradient(ellipse at 78% 18%,#bdd2ff60,transparent 48%)}
+.titleMood81 .cloud81{inset:10% -25% 12%;opacity:.48;background:radial-gradient(ellipse at 14% 55%,#ffeed49c,transparent 30%),radial-gradient(ellipse at 82% 60%,#e1eff57c,transparent 32%);animation:cloud81 15s ease-in-out infinite alternate}
+.titleMood81[data-mood="1"] .cloud81{opacity:.72}
+.titleMood81[data-mood="3"] .cloud81{opacity:.23}
+.titleMood81 .beam81{background:linear-gradient(120deg,transparent 31%,#ffe9ad24 43%,transparent 51%);animation:beam81 8s ease-in-out infinite alternate}
+.titleMood81[data-mood="3"] .beam81{background:linear-gradient(120deg,transparent 31%,#b7d4ff24 43%,transparent 51%)}
+@keyframes cloud81{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+@keyframes beam81{from{opacity:.25;translate:-9% 0}to{opacity:.9;translate:7% 0}}
+#hub.title81 #start:focus-visible{outline:3px solid #fff5ca;outline-offset:-3px}
+#hub.title81 #start .startLabel81{position:absolute;left:27%;right:12%;bottom:12%;background:linear-gradient(#18785c,#075732);border-radius:2cqw;color:#fff1be;font-size:5.2cqw;line-height:1.35;pointer-events:none;text-shadow:0 1px 2px #14392e}
+#hub.title81 #resume{font-size:3.1cqw;background:#29192ae6;color:#fff0c4;border-block:1px solid #e9ba6c66;line-height:1.35}
+#hub.title81 #slots60{box-shadow:0 2px 8px #25061892,inset 0 0 0 2px #692020}
+main.eco80 .titleMood81 .cloud81,main.eco80 .titleMood81 .beam81,main.eco80 .dawn68 i:nth-child(n+5),main.eco80 .dawn68 b:nth-of-type(n+5){display:none}
+main.hidden81 .titleMood81 *,main.hidden81 .dawn68 *,main.hidden81 .dawn68::before,main.hidden81 #hub #start::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.titleMood81 .cloud81,.titleMood81 .beam81{animation:none!important;display:none}}
 </style>
 <main><img id="art" alt=""><div id="dust" aria-hidden="true"></div><div id="depth75" aria-hidden="true"></div><div id="ui"></div><div id="cinema79" hidden></div></main>
 <script>
@@ -804,7 +826,16 @@ function memory72(){
 }
 let depth75=true;
 try{depth75=localStorage.getItem('lk.visual.depth75')!=='off'}catch{}
+let titlePref81=0;
+try{const n=Number(localStorage.getItem('lk.visual.title81'));if(Number.isInteger(n)&&n>=0&&n<=4)titlePref81=n}catch{}
+function titleMoodIndex81(preference,date){
+ if(Number.isInteger(preference)&&preference>=1&&preference<=4)return preference-1;
+ const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
+ return ((day%4)+4)%4;
+}
+const titleMood81=()=>'<div class="titleMood81" data-mood="'+titleMoodIndex81(titlePref81,new Date())+'" aria-hidden="true"><div class="wash81"></div><div class="cloud81"></div><div class="beam81"></div></div>';
 const stage75=document.querySelector('main');
+document.addEventListener('visibilitychange',()=>stage75.classList.toggle('hidden81',document.hidden));
 const reset75=()=>{stage75.style.setProperty('--dx75','0px');stage75.style.setProperty('--dy75','0px')};
 function scene75(p,w,h){
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -910,7 +941,7 @@ let fade=()=>{if(old.isConnected)old.animate([{opacity:1},{opacity:0}],{duration
 art.onload=fade;art.onerror=()=>old.remove()
 }
 }
-if(title){$('art').src='menu.webp';$('art').alt='LANNA KAB';$('art').style.objectFit='contain';last=-1}
+if(title){if($('art').getAttribute('src')!=='menu.webp')$('art').src='menu.webp';$('art').alt='LANNA KAB';$('art').style.objectFit='contain';last=-1}
 else if(p!==last){$('art').alt='';$('art').src='s'+p+'.webp';$('art').style.objectFit=[3,9,11,19].includes(p)?'fill':'cover';last=p}
 let free=[0,4,5,6].includes(p),h=s.hour,w=skyAt(d,h),times=['08:30','12:00','17:30','20:30'],weather=[t('ฟ้าโปร่ง','Clear'),t('ฝนตก','Rain'),t('หมอก','Mist')],symbol=['☀','☂','≋'],clock=(w===0&&h===3?'☾':symbol[w])+' '+times[h],umbrella=t('ร่มกระดาษสา','Paper umbrella'),rainy=free&&w===1&&p!==6
 scene75(p,w,h)
@@ -1080,16 +1111,16 @@ if(modal==='hint'){head=bua;menu=t('รางซ้ายให้น้ำ 2 �
 if(modal==='settings'){
  head='LANNA KAB';
  const flag80=v=>v?'ON':'OFF',group80=(label,items)=>'<div class="settingGroup80"><strong>'+label+'</strong><div class="two80">'+items+'</div></div>';
- menu='<div class="settings80"><div class="status80">Cinematic Anime 3D · v0.80 BETA<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+'</div>'+
+ menu='<div class="settings80"><div class="status80">Cinematic Anime 3D · v0.81 BETA<br>'+day+' · '+(err?t('บันทึกไม่ได้','Save unavailable'):t('บันทึกอัตโนมัติในเครื่อง','Auto-save on device'))+'</div>'+
  group80(t('ทั่วไป','General'),B('lang','ไทย / English')+B('mute',t('เสียง','Sound')+' · '+flag80(s.sound)))+
- group80(t('ภาพและเอฟเฟกต์','Graphics & effects'),B('eco80',t('ประหยัดทรัพยากร','Eco graphics')+' · '+flag80(eco80))+B('motion',t('การเคลื่อนไหว','Motion')+' · '+flag80(moving))+B('depth75','2.5D · '+flag80(depth75))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematics')+' · '+flag80(cinemaOn79)))+
+ group80(t('ภาพและเอฟเฟกต์','Graphics & effects'),B('eco80',t('ประหยัดทรัพยากร','Eco graphics')+' · '+flag80(eco80))+B('motion',t('การเคลื่อนไหว','Motion')+' · '+flag80(moving))+B('depth75','2.5D · '+flag80(depth75))+B('cinemaOn79',t('ฉากภาพยนตร์','Cinematics')+' · '+flag80(cinemaOn79))+B('titlePref81',t('บรรยากาศหน้าแรก','Title ambience')+' · '+t(['ตามวัน','แสงเช้า','หมอก','แสงเย็น','แสงจันทร์'],['Daily','Dawn','Mist','Dusk','Moonlight'])[titlePref81]))+
  group80(t('ข้อมูลเกม','Game data'),B('slots60',t('ช่องเซฟ','Save slots'))+B('pass59',t('สำรองตัวละคร','Character backup'))+(!title?B('bonds','♥ '+friends):'')+(title?(started?B('reset',t('เริ่มเกมใหม่','New game')):''):B('title',t('กลับหน้าแรก','Title screen'))))+'</div>';
 }
 if(modal==='reset'){head=t('เริ่มใหม่ทุกโหมด? เก็บเกมเดิมไว้ในช่องก่อนเริ่มเกมใหม่แทนสำเนาครั้งก่อน','Restart all modes? This replaces the previous restart backup. Manual slots stay.');menu=B('yes',t('ยืนยันเริ่มใหม่','Confirm restart'))}
 let meter=(icon,m)=>'<div class="meter" style="--v:'+m+'%"><span>'+icon+' '+m+'/100</span></div>'
 const recover61=title&&!active61()?latest61():null
 let entries=[
-['start',8,47,84,9.9,t('เล่นต่อ','Continue'),'#075732'],
+['start',8,47,84,9.9,(active61()||recover61)?t('เล่นต่อ','Continue'):t('เริ่มผจญภัย','Start adventure'),'#075732'],
 ['story',2,59.6,47,12,t('เนื้อเรื่อง','Adventure'),'#730f19'],
 ['arcade',51,59.6,47,12,t('ลานละเล่น','Mini games'),'#053363'],
 ['casual',2,72.6,47,12,t('วิถีล้านนา','Village life'),'#055227'],
@@ -1098,7 +1129,7 @@ let entries=[
 ['album',37,86,26,10,t('ของสะสม','Collection'),'#32190e'],
 ['settings',68,86,25,10,t('ตั้งค่า','Settings'),'#32190e']]
 let homeMode70=t({story:'เนื้อเรื่อง',casual:'วิถีล้านนา',arcade:'ลานละเล่น',mystery:'ปริศนา'},{story:'Story',casual:'Casual',arcade:'Arcade',mystery:'Mystery'})[s.recent||'story']
-let opening='<div id="hub" class="'+(title&&moving&&!modal?'live68':'')+'">'+(title&&moving&&!modal?dawn68:'')+B('slots60','▣ '+t('โหลดเกม','Load game'))+entries.map(([id,a,b,c,d,l,color],idx)=>'<button id="'+id+'" aria-label="'+l+'" class="'+(idx>=5?'foot':'')+'" style="left:'+a+'%;top:'+b+'%;width:'+c+'%;height:'+d+'%;--bg:'+color+'">'+(s.en?'<label '+(!idx?'style="left:30%;right:14%;bottom:12%;font-size:6cqw"':'')+'>'+l+'</label>':'')+'</button>').join('')+'<div id="resume">'+(err?t('บันทึกไม่ได้','Save unavailable'):recover61?t('พบเซฟเดิม · กดเล่นต่อเพื่อเลือกเซฟ','Save found · Continue to choose'):s.hero!=null?(profile50(s.hero).n||(s.hero?bua:kk))+' · '+homeMode70:homeMode70)+' · '+(recover61?t('วันที่ ','Day ')+recover61.v.d:started||s.recent?day:t('เริ่มเกม','Start'))+'</div></div>'
+let opening='<div id="hub" class="title81 '+(title&&moving&&!modal?'live68':'')+'">'+(title?titleMood81():'')+(title&&moving&&!modal?dawn68:'')+B('slots60','▣ '+t('โหลดเกม','Load game'))+entries.map(([id,a,b,c,d,l,color],idx)=>'<button id="'+id+'" aria-label="'+l+'" class="'+(idx>=5?'foot':'')+'" style="left:'+a+'%;top:'+b+'%;width:'+c+'%;height:'+d+'%;--bg:'+color+'">'+(!idx?'<span class="startLabel81">'+l+'</span>':s.en?'<label>'+l+'</label>':'')+'</button>').join('')+'<div id="resume">'+(err?t('บันทึกไม่ได้','Save unavailable'):recover61?t('พบเซฟเดิม · กดเล่นต่อเพื่อเลือกเซฟ','Save found · Continue to choose'):s.hero!=null?(profile50(s.hero).n||(s.hero?bua:kk))+' · '+homeMode70:homeMode70)+' · '+(recover61?t('วันที่ ','Day ')+recover61.v.d:started||s.recent?day:t('เริ่มเกม','Start'))+'</div></div>'
 if(mode==='casual'&&!title){
 if(p===0){name=v;line=t('วันนี้อยากไปไหนกันดี','Where shall we go today?');more=more.replace(/<button id="talk".*?<\/button>/,'');actions=go('p4',farm)+B('p5',market)}
 if(modal==='journal'){head=t('วิถีล้านนา','Casual');menu=day+' · '+(s.sold?t('ส่งข้าวแล้ว','Delivered'):daily)+go('p4',farm)+B('p5',market)+B('p6',home)+B('title',t('หน้าแรก','Main menu'))}
@@ -1827,6 +1858,7 @@ s['neighbor'+i]=v;render();return
 if(/^echo/.test(id)){modal='falls';ring(+id[4]);return}
 if(/^route[0-9]+$/.test(id))id='p'+id.slice(5)
 if(id==='backMap')id='close'
+if(id==='titlePref81'&&modal==='settings'){titlePref81=(titlePref81+1)%5;try{localStorage.setItem('lk.visual.title81',String(titlePref81))}catch{}render();return}
 if(id==='eco80'&&modal==='settings'){eco80=!eco80;try{localStorage.setItem('lk.visual.eco80',eco80?'on':'off')}catch{}render();return}
 if(id==='cinemaOn79'&&modal==='settings'){cinemaOn79=!cinemaOn79;try{localStorage.setItem('lk.visual.cinema79',cinemaOn79?'on':'off')}catch{}render();return}
 if(id==='preview78'&&modal==='furnish'&&draft53&&s.p===6){preview78=!preview78;render();return}
